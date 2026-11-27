@@ -1,0 +1,144 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================================
+   MENU4D VENEZUELA — SISTEMA DUAL DE TOKENS (SHADCN/UI CUSTOM)
+   Prohibido tema zinc por defecto, sombras difusas, gradientes IA o Inter.
+   ========================================================================== */
+
+@layer base {
+  /* ------------------------------------------------------------------------
+     SUPERFICIE A (DEFAULT): EDITORIAL GASTRONÓMICO — LANDING & COMENSAL
+     Papel crema cálido (#F7F5F0), tinta carbón (#141413),
+     acento terracota/fuego (#E84A27) y confirmación oliva (#2E5A44).
+     ------------------------------------------------------------------------ */
+  :root,
+  [data-surface="editorial"] {
+    /* Hex de referencia exactos */
+    --hex-bg: #F7F5F0;
+    --hex-fg: #141413;
+    --hex-card: #FAF8F4;
+    --hex-border: #D8D3C8;
+    --hex-primary: #E84A27;
+    --hex-confirm: #2E5A44;
+
+    /* Variables semánticas shadcn/ui en HSL */
+    --background: 43 30% 95.5%;          /* #F7F5F0 */
+    --foreground: 60 3% 7.6%;            /* #141413 */
+
+    --card: 40 33% 96.9%;                /* #FAF8F4 */
+    --card-foreground: 60 3% 7.6%;       /* #141413 */
+
+    --popover: 43 30% 95.5%;             /* #F7F5F0 */
+    --popover-foreground: 60 3% 7.6%;    /* #141413 */
+
+    --primary: 11 81% 53.1%;             /* #E84A27 — Terracota / Fuego */
+    --primary-foreground: 43 30% 97%;    /* Crema claro legible */
+
+    --secondary: 41 22% 90.2%;           /* #ECE8DF — Piedra papel */
+    --secondary-foreground: 60 3% 7.6%;  /* #141413 */
+
+    --muted: 41 22% 90.2%;               /* #ECE8DF */
+    --muted-foreground: 36 8% 36%;       /* #635E55 — Tinta secundaria */
+
+    --accent: 40 25% 88%;                /* Hover táctil cálido */
+    --accent-foreground: 60 3% 7.6%;
+
+    --confirm: 150 32% 26.7%;            /* #2E5A44 — Verde oliva */
+    --confirm-foreground: 43 30% 97%;
+
+    --destructive: 0 76% 46%;
+    --destructive-foreground: 43 30% 97%;
+
+    --border: 39 17% 81.6%;              /* #D8D3C8 — Borde sólido 1px */
+    --input: 39 17% 81.6%;
+    --ring: 11 81% 53.1%;                /* Foco terracota */
+
+    --radius: 0.25rem;                   /* 4px — corte editorial nítido */
+  }
+
+  /* ------------------------------------------------------------------------
+     SUPERFICIE B: OPERATIVA INDUSTRIAL — COCINA (KDS), SALÓN Y CAJA
+     Oscuro industrial (#0D0E10), tarjetas (#181A1F), bordes 1px (#2A2D35)
+     y semántica luminosa de alta legibilidad a 2 metros.
+     ------------------------------------------------------------------------ */
+  .theme-ops,
+  [data-surface="ops"] {
+    /* Hex de referencia exactos */
+    --hex-bg: #0D0E10;
+    --hex-fg: #F3F4F6;
+    --hex-card: #181A1F;
+    --hex-border: #2A2D35;
+    --hex-status-nuevo: #F59E0B;
+    --hex-status-corriendo: #EF4444;
+    --hex-status-listo: #10B981;
+
+    /* Variables semánticas shadcn/ui en HSL */
+    --background: 220 10% 5.7%;          /* #0D0E10 */
+    --foreground: 220 14% 96%;           /* #F3F4F6 */
+
+    --card: 223 13% 10.8%;               /* #181A1F */
+    --card-foreground: 220 14% 96%;
+
+    --popover: 223 13% 10.8%;            /* #181A1F */
+    --popover-foreground: 220 14% 96%;
+
+    --primary: 38 92% 50%;               /* #F59E0B — Acción industrial rápida */
+    --primary-foreground: 220 10% 5.7%;
+
+    --secondary: 222 13% 14.5%;          /* #20232A */
+    --secondary-foreground: 220 14% 92%;
+
+    --muted: 222 13% 14.5%;
+    --muted-foreground: 220 9% 62%;      /* #9499A6 */
+
+    --accent: 223 13% 16%;
+    --accent-foreground: 220 14% 96%;
+
+    --confirm: 160 84% 39%;              /* #10B981 — LISTO ✓ */
+    --confirm-foreground: 220 10% 5.7%;
+
+    --destructive: 0 84% 60%;            /* #EF4444 — CORRIENDO / Alerta */
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 224 12% 18.6%;             /* #2A2D35 — Borde sólido 1px */
+    --input: 224 12% 18.6%;
+    --ring: 38 92% 50%;
+
+    --radius: 0.1875rem;                 /* 3px — precisión POS industrial */
+
+    /* Tokens directos de estado KDS */
+    --status-nuevo: 38 92% 50%;          /* #F59E0B */
+    --status-corriendo: 0 84% 60%;       /* #EF4444 */
+    --status-listo: 160 84% 39%;         /* #10B981 */
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans selection:bg-primary selection:text-primary-foreground;
+  }
+}
+
+@layer utilities {
+  /* Regla obligatoria: Jost con tabular-nums para precios ($ / Bs.), mesas, cronómetros y arqueos */
+  .font-numeric {
+    font-family: var(--font-jost), system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+
+  /* Superficie plana con borde 1px estricto y cero sombras difusas */
+  .surface-flat {
+    @apply bg-card text-card-foreground border border-solid border-border shadow-none;
+  }
+}
