@@ -395,23 +395,57 @@ export function DinerPhoneSimulator() {
                         </div>
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          addToCart(dish, 1);
-                          showTransientFeedback(`+1 ${dish.shortName} agregado`);
-                        }}
-                        aria-label={`Agregar ${dish.name}`}
-                        className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EBE7DE] text-[#141413] transition-colors hover:bg-[#E84A27] hover:text-white"
-                      >
-                        <Plus className="h-4 w-4" />
-                        {inCartQty > 0 && (
-                          <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#E84A27] px-1 font-numeric text-[10px] font-bold text-white">
+                      {inCartQty > 0 ? (
+                        <div
+                          onClick={(e) => e.stopPropagation()}
+                          className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#EBE7DE] p-0.5"
+                        >
+                          <button
+                            type="button"
+                            onClick={() => {
+                              updateCartQty(dish.id, -1);
+                              showTransientFeedback(
+                                inCartQty === 1
+                                  ? `${dish.shortName} quitado del pedido`
+                                  : `-1 ${dish.shortName}`
+                              );
+                            }}
+                            aria-label={`Quitar ${dish.name}`}
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-white text-[#141413] transition-colors hover:bg-[#141413] hover:text-white active:scale-95"
+                          >
+                            <Minus className="h-3.5 w-3.5" />
+                          </button>
+                          <span className="min-w-[18px] text-center font-numeric text-xs font-bold text-[#141413]">
                             {inCartQty}
                           </span>
-                        )}
-                      </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              addToCart(dish, 1);
+                              showTransientFeedback(
+                                `+1 ${dish.shortName} agregado`
+                              );
+                            }}
+                            aria-label={`Agregar otro ${dish.name}`}
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#E84A27] text-white transition-opacity hover:opacity-90 active:scale-95"
+                          >
+                            <Plus className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            addToCart(dish, 1);
+                            showTransientFeedback(`+1 ${dish.shortName} agregado`);
+                          }}
+                          aria-label={`Agregar ${dish.name}`}
+                          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EBE7DE] text-[#141413] transition-colors hover:bg-[#E84A27] hover:text-white active:scale-95"
+                        >
+                          <Plus className="h-4 w-4" />
+                        </button>
+                      )}
                     </div>
                   );
                 })}
@@ -419,40 +453,37 @@ export function DinerPhoneSimulator() {
             </div>
           </div>
 
-          {/* BARRA INFERIOR FIRME Y CÓMODA (BOTÓN PRINCIPAL h-12 + ACCESO A PEDIDO) */}
+          {/* BARRA INFERIOR FIRME Y CÓMODA (BOTÓN PRINCIPAL h-12 ANCHO COMPLETO) */}
           <footer className="z-20 bg-[#FAF8F4]/95 px-4 pt-3 pb-5 ring-1 ring-black/[0.06]">
-            <div className="flex items-center gap-2.5">
-              <button
-                type="button"
-                onClick={() => {
-                  addToCart(selectedDish, 1);
-                  showTransientFeedback(
-                    `+1 ${selectedDish.shortName} agregado al pedido`
-                  );
-                }}
-                className="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#E84A27] px-4 text-sm font-semibold text-white transition-opacity hover:opacity-95 active:scale-[0.99]"
-              >
-                <Plus className="h-4 w-4" />
-                <span>Agregar · {selectedDishPrice.usd}</span>
-              </button>
+            <button
+              type="button"
+              disabled={cartCount === 0}
+              onClick={() => {
+                setBillOpen(false);
+                setCartOpen(true);
+              }}
+              className="flex h-12 w-full items-center justify-between rounded-xl bg-[#E84A27] px-4 text-sm font-semibold text-white transition-opacity hover:opacity-95 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-[#141413]/15 disabled:text-[#57534E]"
+            >
+              <span className="inline-flex items-center gap-2">
+                <ShoppingBag className="h-4 w-4" />
+                <span>
+                  {cartCount > 0
+                    ? "Enviar orden a cocina"
+                    : "Selecciona platos para ordenar"}
+                </span>
+              </span>
 
               {cartCount > 0 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setBillOpen(false);
-                    setCartOpen(true);
-                  }}
-                  className="inline-flex h-12 shrink-0 items-center gap-2 rounded-xl bg-[#141413] px-4 text-xs font-semibold text-[#F7F5F0] transition-colors hover:bg-[#272725]"
-                >
-                  <ShoppingBag className="h-4 w-4 text-[#E84A27]" />
-                  <span>Pedir</span>
-                  <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#E84A27] px-1.5 font-numeric text-[11px] font-bold text-white">
+                <span className="inline-flex items-center gap-2">
+                  <span className="font-numeric text-sm font-bold">
+                    {cartTotalDual.usd}
+                  </span>
+                  <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#141413] px-1.5 font-numeric text-[11px] font-bold text-[#F7F5F0]">
                     {cartCount}
                   </span>
-                </button>
+                </span>
               )}
-            </div>
+            </button>
 
             {/* Home Indicator nativo de iPhone */}
             <div className="mx-auto mt-3 h-1 w-28 rounded-full bg-[#141413]/20" />
