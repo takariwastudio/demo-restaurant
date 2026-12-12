@@ -19,8 +19,9 @@ import {
   X,
 } from "lucide-react";
 import { useBcvRate } from "@/hooks/use-bcv-rate";
+import { useDemoBrand } from "@/context/demo-brand-context";
 import { useSimulation } from "@/context/simulation-context";
-import { roundBankers } from "@/lib/bcv";
+import { isValidBcvRate, roundBankers } from "@/lib/bcv";
 
 function formatStopwatch(totalSeconds: number): string {
   const mins = Math.floor(totalSeconds / 60);
@@ -29,6 +30,7 @@ function formatStopwatch(totalSeconds: number): string {
 }
 
 export default function AdminOwnerDashboardPage() {
+  const { brand } = useDemoBrand();
   const {
     rate,
     formattedRate,
@@ -156,7 +158,7 @@ export default function AdminOwnerDashboardPage() {
   const handleApplyManualRate = (e: React.FormEvent) => {
     e.preventDefault();
     const parsed = Number(manualInput.replace(",", "."));
-    if (!Number.isFinite(parsed) || parsed <= 0) return;
+    if (!isValidBcvRate(parsed)) return;
     setManualRate(parsed);
     setBcvPopoverOpen(false);
     setManualInput("");
@@ -185,7 +187,7 @@ export default function AdminOwnerDashboardPage() {
                 </span>
               </div>
               <p className="text-xs text-[#8A8F9E]">
-                Menu4D Venezuela · Salón, Cocina, Caja BCV y Métricas en una pantalla
+                {brand.restaurantName} ({brand.city}) · Salón ({brand.tableCount} mesas), Cocina, Caja BCV y Métricas
               </p>
             </div>
           </div>
@@ -281,6 +283,8 @@ export default function AdminOwnerDashboardPage() {
                     <div className="flex items-center gap-2">
                       <input
                         type="text"
+                        inputMode="decimal"
+                        maxLength={10}
                         value={manualInput}
                         onChange={(e) => setManualInput(e.target.value)}
                         placeholder="Ej. 50.00"

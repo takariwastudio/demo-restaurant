@@ -9,6 +9,7 @@ interface DishPhotoHeroProps {
   priceUsd: string;
   priceVes: string;
   heightClassName?: string;
+  accentHex?: string;
 }
 
 export function DishPhotoHero({
@@ -16,6 +17,7 @@ export function DishPhotoHero({
   priceUsd,
   priceVes,
   heightClassName = "h-[350px]",
+  accentHex = "#E84A27",
 }: DishPhotoHeroProps) {
   const [imgFailed, setImgFailed] = useState(false);
 
@@ -64,7 +66,10 @@ export function DishPhotoHero({
         <div className="flex items-end justify-between gap-3">
           <div className="min-w-0">
             {dish.tag && (
-              <span className="mb-1.5 inline-block rounded-full bg-[#E84A27] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+              <span
+                style={{ backgroundColor: accentHex }}
+                className="mb-1.5 inline-block rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white"
+              >
                 {dish.tag}
               </span>
             )}

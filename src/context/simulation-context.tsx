@@ -9,7 +9,8 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { MENU_DISHES, type MenuDish } from "@/lib/menu-data";
+import { type MenuDish } from "@/lib/menu-data";
+import { useDemoBrand } from "@/context/demo-brand-context";
 import { roundBankers } from "@/lib/bcv";
 
 export type KdsOrderStatus = "NUEVO" | "CORRIENDO" | "LISTO";
@@ -492,11 +493,12 @@ function createDefaultSharedState(): SharedPersistedState {
 }
 
 export function SimulationProvider({ children }: { children: React.ReactNode }) {
+  const { dishes } = useDemoBrand();
   const [shared, setShared] = useState<SharedPersistedState>(() =>
     createDefaultSharedState()
   );
   const [selectedDishId, setSelectedDishId] = useState<string>(
-    MENU_DISHES[0].id
+    dishes[0]?.id ?? "smash-burger"
   );
   const [cart, setCart] = useState<OrderLineItem[]>(INITIAL_CART);
   const [includeService10, setIncludeService10] = useState<boolean>(true);
@@ -588,8 +590,8 @@ export function SimulationProvider({ children }: { children: React.ReactNode }) 
   }, []);
 
   const selectedDish = useMemo(
-    () => MENU_DISHES.find((d) => d.id === selectedDishId) ?? MENU_DISHES[0],
-    [selectedDishId]
+    () => dishes.find((d) => d.id === selectedDishId) ?? dishes[0],
+    [dishes, selectedDishId]
   );
 
   const selectDish = useCallback((dishId: string) => {
@@ -660,7 +662,7 @@ export function SimulationProvider({ children }: { children: React.ReactNode }) 
         status: "NUEVO",
         createdAtMs: Date.now(),
         elapsedSeconds: 0,
-        note: note?.trim() || undefined,
+        note: note?.trim().slice(0, 140) || undefined,
       };
 
       commitShared((prev) => {

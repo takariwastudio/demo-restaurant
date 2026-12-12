@@ -15,7 +15,7 @@ import {
   useSimulation,
   type KdsOrderStatus,
 } from "@/context/simulation-context";
-import { MENU_DISHES } from "@/lib/menu-data";
+import { useDemoBrand } from "@/context/demo-brand-context";
 
 function formatStopwatch(totalSeconds: number): string {
   const mins = Math.floor(totalSeconds / 60);
@@ -63,6 +63,7 @@ function playKitchenPassBell() {
 }
 
 export default function FullscreenCocinaKdsPage() {
+  const { brand, dishes } = useDemoBrand();
   const {
     kdsTickets,
     advanceKdsTicket,
@@ -142,8 +143,8 @@ export default function FullscreenCocinaKdsPage() {
     const randomTable = [3, 5, 7, 8, 10, 12][
       Math.floor(Math.random() * 6)
     ];
-    const dishA = MENU_DISHES[Math.floor(Math.random() * 3)];
-    const dishB = MENU_DISHES[4];
+    const dishA = dishes[Math.floor(Math.random() * Math.min(3, dishes.length))] ?? dishes[0];
+    const dishB = dishes[dishes.length - 1] ?? dishes[0];
     submitOrderForTable(randomTable, [
       {
         dishId: dishA.id,
@@ -160,7 +161,7 @@ export default function FullscreenCocinaKdsPage() {
         unitPriceUsd: dishB.basePriceUsd,
       },
     ]);
-  }, [submitOrderForTable]);
+  }, [dishes, submitOrderForTable]);
 
   return (
     <div
@@ -176,7 +177,7 @@ export default function FullscreenCocinaKdsPage() {
           <div>
             <div className="flex items-center gap-2.5">
               <h1 className="text-lg font-bold tracking-tight text-white">
-                Menu4D · Cocina KDS
+                {brand.restaurantName} · Cocina KDS
               </h1>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#10B981]/15 px-2.5 py-0.5 font-numeric text-xs font-semibold text-[#34D399]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />

@@ -4,18 +4,31 @@ import React, { useState } from "react";
 import Link from "next/link";
 import {
   ArrowDown,
+  ArrowUpRight,
+  Banknote,
+  ChefHat,
   Check,
+  ChevronDown,
   Clock,
+  CreditCard,
+  LayoutGrid,
+  QrCode,
+  RefreshCw,
   RotateCcw,
+  ShieldCheck,
+  Smartphone,
   Sparkles,
+  WifiOff,
   X,
 } from "lucide-react";
 import { useSimulation } from "@/context/simulation-context";
+import { useDemoBrand } from "@/context/demo-brand-context";
 import { useBcvRate } from "@/hooks/use-bcv-rate";
 import { DinerPhoneSimulator } from "@/components/simulator/diner-phone-simulator";
 import { KdsOpsSimulator } from "@/components/simulator/kds-ops-simulator";
+import { DemoCustomizerPanel } from "@/components/demo/demo-customizer-panel";
 
-function Menu4DBrandMark() {
+function Menu4DBrandMark({ accentHex }: { accentHex: string }) {
   return (
     <div className="inline-flex items-center gap-3">
       <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#141413] text-[#F7F5F0]">
@@ -29,9 +42,9 @@ function Menu4DBrandMark() {
           <path d="M12 2L20 6.5V17.5L12 22L4 17.5V6.5L12 2Z" />
           <path
             d="M7.5 14.5C7.5 11.8 9.5 10 12 10C14.5 10 16.5 11.8 16.5 14.5H7.5Z"
-            stroke="#E84A27"
+            stroke={accentHex}
           />
-          <line x1="6.5" y1="16.5" x2="17.5" y2="16.5" stroke="#E84A27" />
+          <line x1="6.5" y1="16.5" x2="17.5" y2="16.5" stroke={accentHex} />
         </svg>
       </div>
       <span className="font-display text-xl font-semibold tracking-tight text-[#141413]">
@@ -41,100 +54,215 @@ function Menu4DBrandMark() {
   );
 }
 
+const HOW_IT_WORKS_STEPS = [
+  {
+    step: "01",
+    title: "El comensal escanea el QR de su mesa",
+    description:
+      "Cada mesa tiene su propio identificador (/mesa/1, /mesa/2...). Abre en menos de 1 segundo en Safari o Chrome sin descargar apps ni registrarse.",
+    icon: QrCode,
+  },
+  {
+    step: "02",
+    title: "Explora la carta visual en USD y Bs. BCV",
+    description:
+      "Fotografías apetitosas a pantalla completa, tiempos de preparación y precios anclados en USD convertidos automáticamente a la tasa oficial del BCV.",
+    icon: Smartphone,
+  },
+  {
+    step: "03",
+    title: "La comanda entra directo a Cocina (KDS)",
+    description:
+      "Sin caminar hasta la barra ni gritar órdenes: el pedido cae en el monitor de cocina con número de mesa, notas especiales, cronómetro y timbre sonoro.",
+    icon: ChefHat,
+  },
+  {
+    step: "04",
+    title: "Autopago local y conciliación en 1 clic",
+    description:
+      "El cliente revisa su cuenta, activa o ajusta el 10% de servicio, copia los datos de Pago Móvil o Zelle en un toque y reporta su referencia directo a Caja.",
+    icon: CreditCard,
+  },
+];
+
+const VENEZUELA_PILLARS = [
+  {
+    title: "Precios inmutables en USD + BCV automático",
+    description:
+      "Cargas tu carta una sola vez en dólares. Cada 30 minutos el sistema sincroniza la tasa oficial del BCV y convierte a Bolívares con redondeo bancario exacto.",
+    icon: RefreshCw,
+  },
+  {
+    title: "Tolerancia a caídas y contingencia manual",
+    description:
+      "Si la API del BCV tarda o falla la conexión, el sistema usa la última tasa válida guardada y permite al cajero fijar una tasa manual de emergencia en 1 clic.",
+    icon: WifiOff,
+  },
+  {
+    title: "Pago Móvil, Zelle, Efectivo y Punto inalámbrico",
+    description:
+      "Datos bancarios copiables en un toque con monto exacto en Bs., selección de billete para vuelto exacto en efectivo USD y alerta de Punto inalámbrico a mesa.",
+    icon: Banknote,
+  },
+  {
+    title: "Tu dinero entra directo a tus cuentas",
+    description:
+      "Menu4D nunca retiene fondos ni cobra comisiones por venta. Pagas una tarifa mensual plana y el 100% de tu facturación va directo a tu banco o Zelle.",
+    icon: ShieldCheck,
+  },
+];
+
+const FAQ_ITEMS = [
+  {
+    question: "¿Necesito comprar tablets o hardware propietario para usar Menu4D?",
+    answer:
+      "No. Menu4D funciona 100% en navegador web. Puedes abrir el monitor de Cocina (/cocina) en cualquier tablet Android, iPad o pantalla con navegador, y el Dashboard de Caja (/admin) en la computadora o teléfono que ya usas.",
+  },
+  {
+    question: "¿Qué pasa si el BCV cambia a mitad del día o se cae la conexión?",
+    answer:
+      "El motor cambiario sincroniza automáticamente cada 30 minutos con la tasa oficial. Si la fuente externa falla, opera sin interrupciones con la última tasa válida en caché y el encargado de caja puede ajustar una tasa manual en cualquier momento.",
+  },
+  {
+    question: "¿Cobran porcentaje por cada pedido o pago procesado?",
+    answer:
+      "Cero comisiones (0%). Solo pagas la licencia mensual plana de $49 por local (pagadera en Bs. a tasa BCV). Los pagos de tus clientes van directo a tu Pago Móvil, Zelle, punto de venta o caja en efectivo.",
+  },
+  {
+    question: "¿Cuánto tarda activar mi restaurante con mi propia carta?",
+    answer:
+      "En 48 horas entregamos tu carta cargada con categorías, precios en USD, datos de pago de tu comercio y el juego de códigos QR listos para imprimir o grabar en acrílico/madera para cada mesa.",
+  },
+  {
+    question: "¿El cliente sigue pudiendo llamar al mesonero si prefiere atención personal?",
+    answer:
+      "Sí. Cada vista de mesa incluye un botón discreto de 'Mesonero' con motivos rápidos (asistencia, servilletas, punto de venta inalámbrico) que alerta al instante en el panel de salón y cocina.",
+  },
+];
+
 function LandingContent() {
   const { formattedRate, isManualOverride } = useBcvRate();
+  const { brand, accentHex, isPersonalized } = useDemoBrand();
   const { waitingTablesCount, resetPeakHourDemo } = useSimulation();
   const [mobilePanel, setMobilePanel] = useState<"comensal" | "cocina">(
     "comensal"
   );
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
   return (
     <div
       data-surface="editorial"
       className="min-h-screen bg-[#F7F5F0] text-[#141413]"
     >
-      {/* NAVEGACIÓN SUPERIOR OPACA Y AISLADA (z-50, CERO TEXTO SUPERPUESTO AL HACER SCROLL) */}
+      {/* NAVEGACIÓN SUPERIOR OPACA Y AISLADA */}
       <header className="sticky top-0 z-50 bg-[#F7F5F0] border-b border-black/[0.07]">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4 lg:px-8">
-          <Menu4DBrandMark />
+          <div className="flex items-center gap-3">
+            <Menu4DBrandMark accentHex={accentHex} />
+            {isPersonalized && (
+              <span className="hidden sm:inline-flex items-center rounded-full bg-[#EBE7DE] px-3 py-1 text-xs font-semibold text-[#141413]">
+                Demo: {brand.restaurantName}
+              </span>
+            )}
+          </div>
 
-          <div className="hidden md:flex items-center gap-6 text-sm text-[#57534E]">
+          <nav className="hidden lg:flex items-center gap-6 text-sm text-[#57534E]">
+            <a
+              href="#como-funciona"
+              className="transition-colors hover:text-[#141413]"
+            >
+              Cómo funciona
+            </a>
             <a
               href="#simulador-en-vivo"
               className="transition-colors hover:text-[#141413]"
             >
-              Simulador
+              Demo en vivo
             </a>
-            <Link
-              href="/mesa/5"
+            <a
+              href="#modulos"
               className="transition-colors hover:text-[#141413]"
             >
-              App QR (/mesa/5)
-            </Link>
-            <Link
-              href="/cocina"
+              Módulos
+            </a>
+            <a
+              href="#venezuela"
               className="transition-colors hover:text-[#141413]"
             >
-              Cocina KDS
-            </Link>
-            <Link
-              href="/admin"
+              BCV & Pagos
+            </a>
+            <a
+              href="#faq"
               className="transition-colors hover:text-[#141413]"
             >
-              Dashboard Dueño
-            </Link>
+              FAQ
+            </a>
             <span className="inline-flex items-center gap-2 rounded-full bg-[#EBE7DE]/80 px-3.5 py-1 font-numeric text-xs font-medium text-[#141413]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#2E5A44]" />
               BCV {formattedRate}
               {isManualOverride ? " · Manual" : ""}
             </span>
-          </div>
+          </nav>
 
           <a
             href="#simulador-en-vivo"
-            className="inline-flex h-10 items-center gap-2 rounded-full bg-[#141413] px-5 text-xs font-semibold text-[#F7F5F0] transition-colors hover:bg-[#E84A27]"
+            style={{ backgroundColor: "#141413" }}
+            className="inline-flex h-10 items-center gap-2 rounded-full px-5 text-xs font-semibold text-[#F7F5F0] transition-opacity hover:opacity-90"
           >
             Probar demo interactiva
           </a>
         </div>
       </header>
 
-      {/* HERO EDITORIAL LIMPIO Y RESPIRABLE (py-24, text-5xl md:text-6xl, CERO CAJAS CON BORDES) */}
-      <section className="mx-auto max-w-7xl px-6 pt-20 pb-16 md:py-24 lg:px-8">
+      {/* HERO EDITORIAL LIMPIO Y RESPIRABLE */}
+      <section className="mx-auto max-w-7xl px-6 pt-16 pb-14 md:py-24 lg:px-8">
         <div className="max-w-4xl">
-          <div className="inline-flex flex-wrap items-center gap-3">
+          <div className="inline-flex flex-wrap items-center gap-2.5">
             <span className="rounded-full bg-[#EBE7DE] px-3.5 py-1 font-numeric text-xs font-semibold tracking-wide text-[#4E4A43]">
-              Sábado 21:30 · 12 mesas, 1 mesonero
+              Sábado 21:30 · {brand.city} · {brand.tableCount} mesas, 1 mesonero
             </span>
             <span
               className={`rounded-full px-3 py-1 font-numeric text-xs font-semibold transition-colors ${
                 waitingTablesCount > 0
-                  ? "bg-[#E84A27] text-white"
+                  ? "text-white"
                   : "bg-[#2E5A44]/12 text-[#2E5A44]"
               }`}
+              style={
+                waitingTablesCount > 0 ? { backgroundColor: accentHex } : undefined
+              }
             >
               {waitingTablesCount} mesas esperando
             </span>
+            {isPersonalized && (
+              <span className="rounded-full bg-[#141413] px-3 py-1 text-xs font-semibold text-[#F7F5F0]">
+                Personalizado para {brand.restaurantName}
+              </span>
+            )}
           </div>
 
           <h1 className="mt-7 font-display text-5xl font-semibold leading-[1.04] tracking-[-0.025em] text-[#141413] md:text-6xl lg:text-[66px]">
             Tu mesonero no puede estar en todas las mesas.{" "}
-            <span className="text-[#E84A27]">Tu carta, sí.</span>
+            <span style={{ color: accentHex }}>Tu carta, sí.</span>
           </h1>
 
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-[#57534E] md:text-xl">
-            Carta digital visual por QR sin descargar aplicaciones, con pedidos
-            directos a la pantalla de cocina y precios anclados
-            automáticamente a la tasa oficial del BCV. Cero comisiones por
-            venta.
+            Sistema operativo de sala para restaurantes en Venezuela: carta
+            digital visual por QR sin descargar aplicaciones, comandas directas a
+            la pantalla de cocina (KDS), precios anclados automáticamente a la
+            tasa oficial del BCV y autopago local con{" "}
+            <strong className="font-semibold text-[#141413]">
+              0% comisión por venta
+            </strong>
+            .
           </p>
 
-          <div className="mt-9 flex flex-wrap items-center gap-4">
+          <div className="mt-9 flex flex-wrap items-center gap-3.5">
             <a
               href="#simulador-en-vivo"
-              className="inline-flex h-12 items-center gap-2.5 rounded-full bg-[#E84A27] px-7 text-sm font-semibold text-white transition-opacity hover:opacity-95"
+              style={{ backgroundColor: accentHex }}
+              className="inline-flex h-12 items-center gap-2.5 rounded-full px-7 text-sm font-semibold text-white transition-opacity hover:opacity-95"
             >
-              Interactuar con Mesa 5 y Cocina
+              Probar demo de {brand.restaurantName}
               <ArrowDown className="h-4 w-4" />
             </a>
             <button
@@ -145,32 +273,135 @@ function LandingContent() {
               <RotateCcw className="h-4 w-4" />
               Simular hora pico (9 → 0)
             </button>
+            <Link
+              href="/admin"
+              className="inline-flex h-12 items-center gap-1.5 rounded-full px-5 text-sm font-semibold text-[#57534E] transition-colors hover:text-[#141413]"
+            >
+              Ver Dashboard Dueño
+              <ArrowUpRight className="h-4 w-4" />
+            </Link>
+          </div>
+
+          {/* MÉTRICAS OPERATIVAS CLARAS */}
+          <div className="mt-14 grid grid-cols-2 gap-6 border-t border-black/[0.08] pt-8 sm:grid-cols-4">
+            <div>
+              <p className="font-numeric text-2xl font-bold text-[#141413]">
+                0%
+              </p>
+              <p className="mt-1 text-xs text-[#635E55]">
+                Comisión por plato o pago procesado
+              </p>
+            </div>
+            <div>
+              <p className="font-numeric text-2xl font-bold text-[#141413]">
+                &lt; 1 seg
+              </p>
+              <p className="mt-1 text-xs text-[#635E55]">
+                Apertura por QR sin descargar apps
+              </p>
+            </div>
+            <div>
+              <p className="font-numeric text-2xl font-bold text-[#141413]">
+                BCV Live
+              </p>
+              <p className="mt-1 text-xs text-[#635E55]">
+                Conversión USD → Bs. con redondeo bancario
+              </p>
+            </div>
+            <div>
+              <p className="font-numeric text-2xl font-bold text-[#141413]">
+                48 horas
+              </p>
+              <p className="mt-1 text-xs text-[#635E55]">
+                Activación llave en mano con tu carta
+              </p>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* SECCIÓN DEL SIMULADOR EN VIVO DIVIDIDO EN PANTALLA */}
+      {/* QUÉ ES Y CÓMO FUNCIONA EN 4 PASOS */}
       <section
-        id="simulador-en-vivo"
-        className="bg-[#EFECE4]/70 py-16 md:py-24"
+        id="como-funciona"
+        className="border-t border-black/[0.07] bg-[#FAF8F4] py-20 md:py-24"
       >
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
-          <div className="mb-12 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div className="max-w-2xl">
+            <p
+              style={{ color: accentHex }}
+              className="font-numeric text-xs font-semibold uppercase tracking-widest"
+            >
+              Cómo opera en tu local
+            </p>
+            <h2 className="mt-2.5 font-display text-3xl font-semibold leading-tight tracking-tight text-[#141413] md:text-4xl">
+              Un flujo continuo desde el QR en la mesa hasta el cierre de caja.
+            </h2>
+            <p className="mt-3 text-base leading-relaxed text-[#57534E]">
+              Menu4D conecta al comensal, la cocina y la caja en una misma web
+              en tiempo real. Tu equipo dedica el tiempo a hospitalizar y servir
+              platos calientes, no a correr con libretas y calculadoras.
+            </p>
+          </div>
+
+          <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+            {HOW_IT_WORKS_STEPS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.step}
+                  className="flex flex-col justify-between rounded-3xl bg-[#F7F5F0] p-6 ring-1 ring-black/[0.07]"
+                >
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-[#141413] text-[#F7F5F0]">
+                        <Icon className="h-4 w-4" />
+                      </span>
+                      <span className="font-numeric text-xs font-bold text-[#787268]">
+                        PASO {item.step}
+                      </span>
+                    </div>
+                    <h3 className="mt-5 font-display text-lg font-semibold leading-snug text-[#141413]">
+                      {item.title}
+                    </h3>
+                    <p className="mt-2.5 text-sm leading-relaxed text-[#57534E]">
+                      {item.description}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* SECCIÓN DEL SIMULADOR EN VIVO + PERSONALIZADOR SEMI-PERSONALIZADO */}
+      <section
+        id="simulador-en-vivo"
+        className="border-t border-black/[0.07] bg-[#EFECE4]/70 py-16 md:py-24"
+      >
+        <div className="mx-auto max-w-7xl px-6 lg:px-8">
+          <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
-              <p className="font-numeric text-xs font-semibold uppercase tracking-widest text-[#E84A27]">
-                Demostración en tiempo real
+              <p
+                style={{ color: accentHex }}
+                className="font-numeric text-xs font-semibold uppercase tracking-widest"
+              >
+                Demostración interactiva en vivo
               </p>
               <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight text-[#141413] md:text-4xl">
-                Opera la Mesa 5 y mira cómo responde tu cocina.
+                Opera la Mesa 5 de {brand.restaurantName} y mira responder tu cocina.
               </h2>
             </div>
 
             <p className="max-w-md text-sm leading-relaxed text-[#57534E]">
-              Explora la carta visual por QR desde el teléfono, envía el pedido
-              directo al KDS de cocina, llama al mesonero o reporta un Pago
-              Móvil con 10% de servicio a tasa BCV.
+              Personaliza el restaurante abajo en segundos, envía un pedido desde
+              el teléfono y observa cómo entra en vivo al KDS, al llamado de
+              mesonero y a la conciliación de Pago Móvil/Zelle.
             </p>
           </div>
+
+          {/* PANEL SEMI-PERSONALIZABLE PARA CLIENTES + QR ESCANEABLE */}
+          <DemoCustomizerPanel />
 
           {/* Conmutador móvil limpio */}
           <div className="mb-6 inline-flex w-full rounded-full bg-[#E4E0D6] p-1 lg:hidden">
@@ -219,14 +450,165 @@ function LandingContent() {
         </div>
       </section>
 
-      {/* COMPARACIÓN VISUAL MODERNA DE DOS COLUMNAS + TARJETA EDITORIAL ÚNICA (py-24) */}
+      {/* LOS 4 MÓDULOS DEL ECOSISTEMA CON ACCESOS DIRECTOS */}
+      <section
+        id="modulos"
+        className="mx-auto max-w-7xl px-6 py-20 md:py-24 lg:px-8"
+      >
+        <div className="max-w-2xl">
+          <p className="font-numeric text-xs font-semibold uppercase tracking-widest text-[#2E5A44]">
+            Ecosistema completo sincronizado
+          </p>
+          <h2 className="mt-2.5 font-display text-3xl font-semibold leading-tight tracking-tight text-[#141413] md:text-4xl">
+            Abre cada pantalla real del restaurante y pruébalas en paralelo.
+          </h2>
+          <p className="mt-3 text-base leading-relaxed text-[#57534E]">
+            Todo lo que personalizaste para{" "}
+            <strong className="font-semibold text-[#141413]">
+              {brand.restaurantName}
+            </strong>{" "}
+            ya está activo en las rutas independientes del sistema. Ábrelas en
+            pestañas separadas para ver la sincronización en tiempo real.
+          </p>
+        </div>
+
+        <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
+          <div className="flex flex-col justify-between rounded-3xl bg-white p-7 ring-1 ring-black/[0.08]">
+            <div>
+              <div className="flex items-center justify-between">
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-[#F7F5F0] text-[#141413] ring-1 ring-black/[0.07]">
+                  <Smartphone className="h-5 w-5" />
+                </span>
+                <span className="font-numeric text-xs font-semibold text-[#635E55]">
+                  /mesa/5
+                </span>
+              </div>
+              <h3 className="mt-5 font-display text-xl font-semibold text-[#141413]">
+                Carta QR del Comensal
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#57534E]">
+                Experiencia mobile-first a pantalla completa con fotografías,
+                categorías, carrito con notas a cocina, botón de mesonero y
+                autopago en USD/Bs.
+              </p>
+            </div>
+            <Link
+              href="/mesa/5"
+              className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-[#141413] hover:opacity-75"
+            >
+              Abrir App QR de Mesa 5
+              <ArrowUpRight className="h-4 w-4" />
+            </Link>
+          </div>
+
+          <div className="flex flex-col justify-between rounded-3xl bg-[#0D0E11] p-7 text-white ring-1 ring-white/10">
+            <div>
+              <div className="flex items-center justify-between">
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-[#F59E0B]/15 text-[#F59E0B]">
+                  <ChefHat className="h-5 w-5" />
+                </span>
+                <span className="font-numeric text-xs font-semibold text-[#9CA3AF]">
+                  /cocina
+                </span>
+              </div>
+              <h3 className="mt-5 font-display text-xl font-semibold text-white">
+                Monitor de Cocina (KDS)
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#9CA3AF]">
+                Diseñado para leerse a 2 metros en plancha o barra: comandas por
+                orden de llegada, cronómetros en vivo, alerta de retraso y
+                campana sonora al recibir pedido.
+              </p>
+            </div>
+            <Link
+              href="/cocina"
+              className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-[#F59E0B] hover:opacity-85"
+            >
+              Abrir Monitor KDS completo
+              <ArrowUpRight className="h-4 w-4" />
+            </Link>
+          </div>
+
+          <div className="flex flex-col justify-between rounded-3xl bg-[#151820] p-7 text-white ring-1 ring-white/10">
+            <div>
+              <div className="flex items-center justify-between">
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-[#10B981]/15 text-[#34D399]">
+                  <LayoutGrid className="h-5 w-5" />
+                </span>
+                <span className="font-numeric text-xs font-semibold text-[#9CA3AF]">
+                  /admin
+                </span>
+              </div>
+              <h3 className="mt-5 font-display text-xl font-semibold text-white">
+                Dashboard Dueño & Caja
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#9CA3AF]">
+                Mapa interactivo de mesas, arqueo multimoneda USD/Bs., control
+                cambiario BCV con override manual, conciliación de referencias y
+                ventas por hora.
+              </p>
+            </div>
+            <Link
+              href="/admin"
+              className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-[#34D399] hover:opacity-85"
+            >
+              Abrir Dashboard Dueño
+              <ArrowUpRight className="h-4 w-4" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* PENSADO PARA LA REALIDAD DE VENEZUELA */}
+      <section
+        id="venezuela"
+        className="border-y border-black/[0.07] bg-[#FAF8F4] py-20 md:py-24"
+      >
+        <div className="mx-auto max-w-7xl px-6 lg:px-8">
+          <div className="max-w-2xl">
+            <p className="font-numeric text-xs font-semibold uppercase tracking-widest text-[#2E5A44]">
+              Diseñado para Venezuela
+            </p>
+            <h2 className="mt-2.5 font-display text-3xl font-semibold leading-tight tracking-tight text-[#141413] md:text-4xl">
+              Resuelve los dolores reales de cobrar y operar en doble moneda.
+            </h2>
+          </div>
+
+          <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2">
+            {VENEZUELA_PILLARS.map((pillar) => {
+              const Icon = pillar.icon;
+              return (
+                <div
+                  key={pillar.title}
+                  className="flex items-start gap-4 rounded-3xl bg-[#F7F5F0] p-7 ring-1 ring-black/[0.07]"
+                >
+                  <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#2E5A44]/12 text-[#2E5A44]">
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <div>
+                    <h3 className="font-display text-lg font-semibold text-[#141413]">
+                      {pillar.title}
+                    </h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-[#57534E]">
+                      {pillar.description}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* COMPARACIÓN VISUAL MODERNA DE DOS COLUMNAS + TARJETA EDITORIAL ÚNICA */}
       <section id="comparativa" className="mx-auto max-w-7xl px-6 py-24 lg:px-8">
         <div className="max-w-2xl">
           <p className="font-numeric text-xs font-semibold uppercase tracking-widest text-[#2E5A44]">
             Impacto en sala y caja
           </p>
           <h2 className="mt-3 font-display text-4xl font-semibold leading-[1.1] tracking-tight text-[#141413] md:text-5xl">
-            Las mismas doce mesas. El mismo equipo. Cero cuellos de botella.
+            Las mismas {brand.tableCount} mesas. El mismo equipo. Cero cuellos de
+            botella.
           </h2>
         </div>
 
@@ -291,7 +673,7 @@ function LandingContent() {
             </div>
 
             <h3 className="mt-5 font-display text-2xl font-semibold text-[#141413]">
-              Las 12 mesas piden, repiten ronda y pagan en paralelo.
+              Las {brand.tableCount} mesas piden, repiten ronda y pagan en paralelo.
             </h3>
 
             <ul className="mt-7 space-y-4 text-[15px] leading-relaxed text-[#141413]">
@@ -331,7 +713,10 @@ function LandingContent() {
         <div className="mt-12 rounded-3xl bg-[#FAF8F4] p-8 ring-1 ring-[#141413]/[0.08] md:p-12">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
             <div className="lg:col-span-7 space-y-4">
-              <span className="inline-block rounded-full bg-[#E84A27]/12 px-3.5 py-1 font-numeric text-xs font-semibold text-[#E84A27]">
+              <span
+                style={{ color: accentHex }}
+                className="inline-block rounded-full bg-[#EBE7DE] px-3.5 py-1 font-numeric text-xs font-semibold"
+              >
                 Modelo transparente · Sin letras pequeñas
               </span>
               <h3 className="font-display text-3xl font-semibold leading-tight text-[#141413] md:text-4xl">
@@ -364,7 +749,7 @@ function LandingContent() {
             <div className="lg:col-span-5 flex flex-col items-start lg:items-end justify-center">
               <div className="w-full max-w-sm rounded-2xl bg-[#F0ECE2] p-7">
                 <p className="text-xs font-semibold uppercase tracking-wider text-[#57534E]">
-                  Licencia integral restaurante
+                  Licencia integral · {brand.restaurantName}
                 </p>
                 <div className="mt-2 flex items-baseline gap-2">
                   <span className="font-numeric text-4xl font-bold text-[#141413]">
@@ -380,12 +765,62 @@ function LandingContent() {
                 </p>
                 <a
                   href="#simulador-en-vivo"
-                  className="mt-6 flex h-12 w-full items-center justify-center rounded-xl bg-[#141413] text-sm font-semibold text-[#F7F5F0] transition-colors hover:bg-[#E84A27]"
+                  style={{ backgroundColor: accentHex }}
+                  className="mt-6 flex h-12 w-full items-center justify-center rounded-xl text-sm font-semibold text-white transition-opacity hover:opacity-95"
                 >
-                  Solicitar demo en mi restaurante
+                  Activar {brand.restaurantName} en 48h
                 </a>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* PREGUNTAS FRECUENTES PARA DUEÑOS DE RESTAURANTES */}
+      <section
+        id="faq"
+        className="border-t border-black/[0.07] bg-[#FAF8F4] py-20 md:py-24"
+      >
+        <div className="mx-auto max-w-4xl px-6 lg:px-8">
+          <div className="text-center">
+            <p className="font-numeric text-xs font-semibold uppercase tracking-widest text-[#2E5A44]">
+              Preguntas frecuentes
+            </p>
+            <h2 className="mt-2.5 font-display text-3xl font-semibold tracking-tight text-[#141413] md:text-4xl">
+              Todo lo que preguntan los dueños antes de activar su local.
+            </h2>
+          </div>
+
+          <div className="mt-10 space-y-3">
+            {FAQ_ITEMS.map((item, idx) => {
+              const isOpen = openFaqIndex === idx;
+              return (
+                <div
+                  key={item.question}
+                  className="rounded-2xl bg-[#F7F5F0] ring-1 ring-black/[0.07] overflow-hidden"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
+                    className="flex w-full items-center justify-between gap-4 px-6 py-4 text-left"
+                  >
+                    <span className="text-sm font-semibold text-[#141413] md:text-base">
+                      {item.question}
+                    </span>
+                    <ChevronDown
+                      className={`h-4 w-4 shrink-0 text-[#57534E] transition-transform ${
+                        isOpen ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+                  {isOpen && (
+                    <div className="border-t border-black/[0.06] px-6 py-4 text-sm leading-relaxed text-[#57534E]">
+                      {item.answer}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -400,7 +835,7 @@ function LandingContent() {
             <span>· Carta digital por QR, Cocina KDS y precios al BCV.</span>
           </div>
           <span className="font-numeric text-xs">
-            Venezuela · Tasa BCV activa {formattedRate}
+            {brand.city}, Venezuela · Tasa BCV activa {formattedRate}
           </span>
         </div>
       </footer>

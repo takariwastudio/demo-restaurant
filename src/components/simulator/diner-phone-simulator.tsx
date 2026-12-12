@@ -19,11 +19,8 @@ import {
   Wifi,
 } from "lucide-react";
 import { useBcvRate } from "@/hooks/use-bcv-rate";
-import {
-  MENU_DISHES,
-  MERCHANT_PAYMENT_DATA,
-  type MenuCategory,
-} from "@/lib/menu-data";
+import { useDemoBrand } from "@/context/demo-brand-context";
+import { type MenuCategory } from "@/lib/menu-data";
 import {
   useSimulation,
   type VenezuelanPaymentMethod,
@@ -42,6 +39,7 @@ import {
 
 export function DinerPhoneSimulator() {
   const screenRef = useRef<HTMLDivElement | null>(null);
+  const { brand, accentHex, dishes, merchantPayment } = useDemoBrand();
 
   const {
     rate,
@@ -118,9 +116,9 @@ export function DinerPhoneSimulator() {
   const filteredDishes = useMemo(
     () =>
       categoryFilter === "Todos"
-        ? MENU_DISHES
-        : MENU_DISHES.filter((d) => d.category === categoryFilter),
-    [categoryFilter]
+        ? dishes
+        : dishes.filter((d) => d.category === categoryFilter),
+    [categoryFilter, dishes]
   );
 
   const selectedDishPrice = priceOf(selectedDish.basePriceUsd);
@@ -131,12 +129,11 @@ export function DinerPhoneSimulator() {
   const billTotalVes = toVes(table5TotalUsd);
 
   const pagoMovilCopyPayload = useMemo(() => {
-    const { bankName, bankCode, rif, phoneDigits } =
-      MERCHANT_PAYMENT_DATA.pagoMovil;
+    const { bankName, bankCode, rif, phoneDigits } = merchantPayment.pagoMovil;
     return `Pago Móvil ${bankName} (${bankCode}) | RIF: ${rif} | Tel: ${phoneDigits} | Monto: Bs. ${formatVesPlain(
       billTotalVes
     )}`;
-  }, [billTotalVes, formatVesPlain]);
+  }, [billTotalVes, formatVesPlain, merchantPayment.pagoMovil]);
 
   const handleSendOrder = () => {
     const ticket = submitOrderToKitchen(kitchenNote);
@@ -230,9 +227,12 @@ export function DinerPhoneSimulator() {
 
           {/* CABECERA DE LA CARTA WEB: MESA 5 + MESONERO + TU CUENTA */}
           <header className="relative z-30 flex items-center justify-between bg-[#F7F5F0] px-4 py-2.5">
-            <div className="flex items-center gap-2">
-              <span className="inline-flex h-7 items-center rounded-full bg-[#141413] px-3 font-numeric text-[11px] font-bold tracking-wide text-[#F7F5F0]">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="inline-flex h-7 shrink-0 items-center rounded-full bg-[#141413] px-3 font-numeric text-[11px] font-bold tracking-wide text-[#F7F5F0]">
                 MESA 5
+              </span>
+              <span className="truncate text-xs font-semibold text-[#57534E]">
+                {brand.restaurantName}
               </span>
             </div>
 
@@ -317,6 +317,7 @@ export function DinerPhoneSimulator() {
               dish={selectedDish}
               priceUsd={selectedDishPrice.usd}
               priceVes={selectedDishPrice.ves}
+              accentHex={accentHex}
             />
 
             {/* DESCRIPCIÓN RESPIRABLE DEL PLATO SELECCIONADO */}
@@ -535,6 +536,7 @@ export function DinerPhoneSimulator() {
                 {cart.length > 0 && (
                   <input
                     type="text"
+                    maxLength={140}
                     value={kitchenNote}
                     onChange={(e) => setKitchenNote(e.target.value)}
                     placeholder="Nota opcional para cocina (ej. sin pepinillos)..."
@@ -710,8 +712,8 @@ export function DinerPhoneSimulator() {
                       <div className="flex justify-between">
                         <span className="text-[#787268]">Banco</span>
                         <span className="font-numeric font-semibold">
-                          {MERCHANT_PAYMENT_DATA.pagoMovil.bankName} (
-                          {MERCHANT_PAYMENT_DATA.pagoMovil.bankCode})
+                          {merchantPayment.pagoMovil.bankName} (
+                          {merchantPayment.pagoMovil.bankCode})
                         </span>
                       </div>
                       <div className="flex justify-between">
@@ -719,11 +721,11 @@ export function DinerPhoneSimulator() {
                         <button
                           type="button"
                           onClick={() =>
-                            copyText("rif", MERCHANT_PAYMENT_DATA.pagoMovil.rif)
+                            copyText("rif", merchantPayment.pagoMovil.rif)
                           }
                           className="inline-flex items-center gap-1 font-numeric font-semibold"
                         >
-                          {MERCHANT_PAYMENT_DATA.pagoMovil.rif}
+                          {merchantPayment.pagoMovil.rif}
                           <Copy className="h-3 w-3 text-[#787268]" />
                         </button>
                       </div>
@@ -734,12 +736,12 @@ export function DinerPhoneSimulator() {
                           onClick={() =>
                             copyText(
                               "phone",
-                              MERCHANT_PAYMENT_DATA.pagoMovil.phoneDigits
+                              merchantPayment.pagoMovil.phoneDigits
                             )
                           }
                           className="inline-flex items-center gap-1 font-numeric font-semibold"
                         >
-                          {MERCHANT_PAYMENT_DATA.pagoMovil.phone}
+                          {merchantPayment.pagoMovil.phone}
                           <Copy className="h-3 w-3 text-[#787268]" />
                         </button>
                       </div>
@@ -781,9 +783,12 @@ export function DinerPhoneSimulator() {
                     <div className="flex items-center gap-2">
                       <input
                         type="text"
+                        inputMode="numeric"
                         maxLength={8}
                         value={referenceDigits}
-                        onChange={(e) => setReferenceDigits(e.target.value)}
+                        onChange={(e) =>
+                          setReferenceDigits(e.target.value.replace(/\D/g, "").slice(0, 8))
+                        }
                         placeholder="Referencia (6 últimos dígitos)"
                         className="flex-1 rounded-xl bg-white px-3.5 py-2.5 font-numeric text-xs text-[#141413] ring-1 ring-black/10 focus:outline-none"
                       />
@@ -806,19 +811,19 @@ export function DinerPhoneSimulator() {
                           onClick={() =>
                             copyText(
                               "zelle-mail",
-                              MERCHANT_PAYMENT_DATA.zelle.email
+                              merchantPayment.zelle.email
                             )
                           }
                           className="inline-flex items-center gap-1 font-numeric font-semibold"
                         >
-                          {MERCHANT_PAYMENT_DATA.zelle.email}
+                          {merchantPayment.zelle.email}
                           <Copy className="h-3 w-3 text-[#787268]" />
                         </button>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-[#787268]">Titular</span>
                         <span className="font-semibold">
-                          {MERCHANT_PAYMENT_DATA.zelle.holder}
+                          {merchantPayment.zelle.holder}
                         </span>
                       </div>
                       <div className="flex justify-between pt-1.5 border-t border-black/[0.06]">
@@ -830,6 +835,7 @@ export function DinerPhoneSimulator() {
                     </div>
                     <input
                       type="text"
+                      maxLength={80}
                       value={zelleSender}
                       onChange={(e) => setZelleSender(e.target.value)}
                       placeholder="Nombre del titular emisor Zelle"

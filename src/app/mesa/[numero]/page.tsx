@@ -19,12 +19,8 @@ import {
   Wallet,
 } from "lucide-react";
 import { useBcvRate } from "@/hooks/use-bcv-rate";
-import {
-  MENU_DISHES,
-  MERCHANT_PAYMENT_DATA,
-  type MenuCategory,
-  type MenuDish,
-} from "@/lib/menu-data";
+import { useDemoBrand } from "@/context/demo-brand-context";
+import { type MenuCategory, type MenuDish } from "@/lib/menu-data";
 import {
   useSimulation,
   type OrderLineItem,
@@ -47,6 +43,7 @@ import {
 } from "@/components/ui/drawer";
 
 export default function RealTableQrPage() {
+  const { brand, accentHex, dishes, merchantPayment } = useDemoBrand();
   const params = useParams<{ numero: string }>();
   const tableNumber = useMemo(() => {
     const n = Number(params?.numero);
@@ -77,18 +74,18 @@ export default function RealTableQrPage() {
   } = useSimulation();
 
   const [selectedDishId, setSelectedDishId] = useState<string>(
-    MENU_DISHES[0].id
+    dishes[0].id
   );
   const [categoryFilter, setCategoryFilter] = useState<"Todos" | MenuCategory>(
     "Todos"
   );
   const [localCart, setLocalCart] = useState<OrderLineItem[]>([
     {
-      dishId: MENU_DISHES[0].id,
-      name: MENU_DISHES[0].name,
-      shortName: MENU_DISHES[0].shortName,
+      dishId: dishes[0].id,
+      name: dishes[0].name,
+      shortName: dishes[0].shortName,
       quantity: 1,
-      unitPriceUsd: MENU_DISHES[0].basePriceUsd,
+      unitPriceUsd: dishes[0].basePriceUsd,
     },
   ]);
 
@@ -110,16 +107,16 @@ export default function RealTableQrPage() {
   const [ratingStars, setRatingStars] = useState(5);
 
   const selectedDish = useMemo(
-    () => MENU_DISHES.find((d) => d.id === selectedDishId) ?? MENU_DISHES[0],
-    [selectedDishId]
+    () => dishes.find((d) => d.id === selectedDishId) ?? dishes[0],
+    [dishes, selectedDishId]
   );
 
   const filteredDishes = useMemo(
     () =>
       categoryFilter === "Todos"
-        ? MENU_DISHES
-        : MENU_DISHES.filter((d) => d.category === categoryFilter),
-    [categoryFilter]
+        ? dishes
+        : dishes.filter((d) => d.category === categoryFilter),
+    [categoryFilter, dishes]
   );
 
   const showFeedback = (msg: string) => {
@@ -227,12 +224,11 @@ export default function RealTableQrPage() {
   );
 
   const pagoMovilCopyPayload = useMemo(() => {
-    const { bankName, bankCode, rif, phoneDigits } =
-      MERCHANT_PAYMENT_DATA.pagoMovil;
+    const { bankName, bankCode, rif, phoneDigits } = merchantPayment.pagoMovil;
     return `Pago Móvil ${bankName} (${bankCode}) | RIF: ${rif} | Tel: ${phoneDigits} | Monto: Bs. ${formatVesPlain(
       billTotalVes
     )}`;
-  }, [billTotalVes, formatVesPlain]);
+  }, [billTotalVes, formatVesPlain, merchantPayment.pagoMovil]);
 
   const handleSendOrder = () => {
     const created = submitOrderForTable(tableNumber, localCart, kitchenNote);
@@ -333,6 +329,9 @@ export default function RealTableQrPage() {
             <span className="inline-flex h-8 items-center rounded-full bg-[#141413] px-3.5 font-numeric text-xs font-bold tracking-wide text-[#F7F5F0]">
               MESA {tableNumber}
             </span>
+            <span className="hidden sm:inline truncate max-w-[150px] text-xs font-semibold text-[#57534E]">
+              {brand.restaurantName}
+            </span>
           </div>
 
           <div className="flex items-center gap-2">
@@ -417,6 +416,7 @@ export default function RealTableQrPage() {
           priceUsd={selectedDishPrice.usd}
           priceVes={selectedDishPrice.ves}
           heightClassName="h-[46vh] min-h-[320px] max-h-[420px]"
+          accentHex={accentHex}
         />
 
         {/* FICHA DEL PLATO SELECCIONADO */}
@@ -622,6 +622,7 @@ export default function RealTableQrPage() {
             {localCart.length > 0 && (
               <input
                 type="text"
+                maxLength={140}
                 value={kitchenNote}
                 onChange={(e) => setKitchenNote(e.target.value)}
                 placeholder="Nota para cocina (ej. término 3/4, sin cebolla)..."
@@ -772,8 +773,8 @@ export default function RealTableQrPage() {
                   <div className="flex justify-between">
                     <span className="text-[#787268]">Banco</span>
                     <span className="font-numeric font-semibold">
-                      {MERCHANT_PAYMENT_DATA.pagoMovil.bankName} (
-                      {MERCHANT_PAYMENT_DATA.pagoMovil.bankCode})
+                      {merchantPayment.pagoMovil.bankName} (
+                      {merchantPayment.pagoMovil.bankCode})
                     </span>
                   </div>
                   <div className="flex justify-between">
@@ -781,11 +782,11 @@ export default function RealTableQrPage() {
                     <button
                       type="button"
                       onClick={() =>
-                        copyText("rif", MERCHANT_PAYMENT_DATA.pagoMovil.rif)
+                        copyText("rif", merchantPayment.pagoMovil.rif)
                       }
                       className="inline-flex items-center gap-1 font-numeric font-semibold"
                     >
-                      {MERCHANT_PAYMENT_DATA.pagoMovil.rif}
+                      {merchantPayment.pagoMovil.rif}
                       <Copy className="h-3 w-3 text-[#787268]" />
                     </button>
                   </div>
@@ -796,12 +797,12 @@ export default function RealTableQrPage() {
                       onClick={() =>
                         copyText(
                           "phone",
-                          MERCHANT_PAYMENT_DATA.pagoMovil.phoneDigits
+                          merchantPayment.pagoMovil.phoneDigits
                         )
                       }
                       className="inline-flex items-center gap-1 font-numeric font-semibold"
                     >
-                      {MERCHANT_PAYMENT_DATA.pagoMovil.phone}
+                      {merchantPayment.pagoMovil.phone}
                       <Copy className="h-3 w-3 text-[#787268]" />
                     </button>
                   </div>
@@ -842,9 +843,12 @@ export default function RealTableQrPage() {
                 <div className="flex items-center gap-2">
                   <input
                     type="text"
+                    inputMode="numeric"
                     maxLength={8}
                     value={referenceDigits}
-                    onChange={(e) => setReferenceDigits(e.target.value)}
+                    onChange={(e) =>
+                      setReferenceDigits(e.target.value.replace(/\D/g, "").slice(0, 8))
+                    }
                     placeholder="Referencia (6 últimos dígitos)"
                     className="flex-1 rounded-xl bg-white px-3.5 py-2.5 font-numeric text-xs ring-1 ring-black/10 focus:outline-none"
                   />
@@ -867,19 +871,19 @@ export default function RealTableQrPage() {
                       onClick={() =>
                         copyText(
                           "zelle-mail",
-                          MERCHANT_PAYMENT_DATA.zelle.email
+                          merchantPayment.zelle.email
                         )
                       }
                       className="inline-flex items-center gap-1 font-numeric font-semibold"
                     >
-                      {MERCHANT_PAYMENT_DATA.zelle.email}
+                      {merchantPayment.zelle.email}
                       <Copy className="h-3 w-3 text-[#787268]" />
                     </button>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-[#787268]">Titular</span>
                     <span className="font-semibold">
-                      {MERCHANT_PAYMENT_DATA.zelle.holder}
+                      {merchantPayment.zelle.holder}
                     </span>
                   </div>
                   <div className="flex justify-between pt-1.5 border-t border-black/[0.06]">
@@ -891,6 +895,7 @@ export default function RealTableQrPage() {
                 </div>
                 <input
                   type="text"
+                  maxLength={80}
                   value={zelleSender}
                   onChange={(e) => setZelleSender(e.target.value)}
                   placeholder="Nombre del titular emisor Zelle"

@@ -18,6 +18,16 @@ export const BCV_SYNC_EVENT = "menu4d:bcv-sync";
 
 /** Semilla de seguridad únicamente si no hay red NI existe caché previa en localStorage */
 export const BCV_EMERGENCY_SEED_RATE = 46.85;
+export const BCV_MIN_VALID_RATE = 1;
+export const BCV_MAX_VALID_RATE = 10_000;
+
+export function isValidBcvRate(rate: number): boolean {
+  return (
+    Number.isFinite(rate) &&
+    rate >= BCV_MIN_VALID_RATE &&
+    rate <= BCV_MAX_VALID_RATE
+  );
+}
 
 export type BcvRateSource =
   | "official-live"    // Sincronizado con https://ve.dolarapi.com/v1/dolares/oficial

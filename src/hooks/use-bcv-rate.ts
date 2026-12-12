@@ -18,6 +18,7 @@ import {
   formatUsd,
   formatVes,
   formatVesPlain,
+  isValidBcvRate,
   roundBankers,
 } from "@/lib/bcv";
 
@@ -78,7 +79,7 @@ function readStoredRecord(): BcvRateRecord | null {
     const raw = window.localStorage.getItem(BCV_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<BcvRateRecord>;
-    if (typeof parsed.rate !== "number" || !Number.isFinite(parsed.rate) || parsed.rate <= 0) {
+    if (typeof parsed.rate !== "number" || !isValidBcvRate(parsed.rate)) {
       return null;
     }
     return {
@@ -285,7 +286,7 @@ export function useBcvRate(): UseBcvRateReturn {
 
   const setManualRate = useCallback((manualRate: number) => {
     const sanitized = roundBankers(manualRate, 2);
-    if (!Number.isFinite(sanitized) || sanitized <= 0) return;
+    if (!isValidBcvRate(sanitized)) return;
 
     const stored = readStoredRecord();
     const manualRecord: BcvRateRecord = {

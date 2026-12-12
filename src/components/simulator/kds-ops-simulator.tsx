@@ -13,6 +13,8 @@ import {
   X,
 } from "lucide-react";
 import { useBcvRate } from "@/hooks/use-bcv-rate";
+import { useDemoBrand } from "@/context/demo-brand-context";
+import { isValidBcvRate } from "@/lib/bcv";
 import {
   useSimulation,
   type KdsOrderStatus,
@@ -47,6 +49,7 @@ function StatusPill({ status }: { status: KdsOrderStatus }) {
 }
 
 export function KdsOpsSimulator() {
+  const { brand } = useDemoBrand();
   const {
     rate,
     formattedRate,
@@ -88,7 +91,7 @@ export function KdsOpsSimulator() {
   const handleApplyManualRate = (e: React.FormEvent) => {
     e.preventDefault();
     const parsed = Number(manualInput.replace(",", "."));
-    if (!Number.isFinite(parsed) || parsed <= 0) return;
+    if (!isValidBcvRate(parsed)) return;
     setManualRate(parsed);
     setBcvPopoverOpen(false);
     setManualInput("");
@@ -108,10 +111,10 @@ export function KdsOpsSimulator() {
           </span>
           <div>
             <h3 className="text-sm font-semibold tracking-tight text-white">
-              Consola Operativa en Vivo
+              {brand.restaurantName} · Consola en Vivo
             </h3>
             <p className="text-xs text-[#8A8F9E]">
-              Cocina KDS · Salón · Conciliación de Caja
+              Cocina KDS · Salón ({brand.tableCount} mesas) · Conciliación de Caja
             </p>
           </div>
         </div>
@@ -186,6 +189,8 @@ export function KdsOpsSimulator() {
                 <div className="flex items-center gap-2">
                   <input
                     type="text"
+                    inputMode="decimal"
+                    maxLength={10}
                     value={manualInput}
                     onChange={(e) => setManualInput(e.target.value)}
                     placeholder="Ej. 50.00"

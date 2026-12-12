@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Jost } from "next/font/google";
+import { DemoBrandProvider } from "@/context/demo-brand-context";
 import { SimulationProvider } from "@/context/simulation-context";
 import "./globals.css";
 
@@ -24,7 +25,9 @@ export default function RootLayout({
   return (
     <html lang="es-VE" className={jost.variable}>
       <body className="min-h-screen bg-background text-foreground font-sans antialiased">
-        <SimulationProvider>{children}</SimulationProvider>
+        <DemoBrandProvider>
+          <SimulationProvider>{children}</SimulationProvider>
+        </DemoBrandProvider>
       </body>
     </html>
   );
